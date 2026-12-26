@@ -1,0 +1,30 @@
+{
+  "voices": [
+    {
+      "id": "voice_1",
+      "name": "arun",
+      "language": "km",
+      "sample_text": "នេះគឺជាឧទាហរណ៍នៃរបៀបដែលសំឡេងនេះនិយាយភាសាខ្មែរ",
+      "preview_url": "https://raw.githubusercontent.com/you33946-sys/Ckk/main/arun.wav"
+    },
+    {
+      "id": "voice_2",
+      "name": "bora",
+      "language": "km",
+      "sample_text": "នេះគឺជាឧទាហរណ៍នៃរបៀបដែលសំឡេងនេះនិយាយភាសាខ្មែរ",
+      "preview_url": "https://raw.githubusercontent.com/you33946-sys/Ckk/main/Bora.wav"
+    },
+    {
+      "id": "voice_3",
+      "name": "chanda",
+      "language": "km",
+      "sample_text": "នេះគឺជាឧទាហរណ៍នៃរបៀបដែលសំឡេងនេះនិយាយភាសាខ្មែរ",
+      "preview_url": "https://raw.githubusercontent.com/you33946-sys/Ckk/main/chanda.wav"
+    },
+    {
+      "id": "voice_4",
+      "name": "maly",
+      "language": "km",
+      "sample_text": "---
+
+រួចអូសចុះក្រោម ហើយចុចប៊ូតុងពណ៌បៃតង **Commit changes** ជាការស្រេច!
