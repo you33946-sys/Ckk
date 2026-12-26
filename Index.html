@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Movie AI Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: 'Kantumruy Pro', sans-serif; }
+    body {
+      margin: 0; padding: 14px;
+      background: var(--bg); color: var(--text);
+      max-width: 720px; margin-inline: auto;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin: 0 0 10px 0; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 8px 0 4px; }
+    input, textarea, select, button {
+      width: 100%; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); padding: 10px; font-size: 0.95rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      background: var(--accent); color: #0f172a; font-weight: 700;
+      border: none; cursor: pointer; margin-top: 8px;
+    }
+    button:active { background: var(--accent-hover); }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .voice-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .voice-item {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-size: 0.85rem;
+    }
+    .voice-item b { color: var(--accent); display: block; margin-bottom: 4px; }
+    .voice-item button { margin-top: 6px; padding: 6px; font-size: 0.8rem; }
+    video { width: 100%; border-radius: 10px; margin-top: 10px; background: #000; }
+    .line-card {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; margin-top: 8px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .status { font-size: 0.85rem; color: var(--ok); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 Smart Movie AI Studio</h1>
+    <button style="width:auto; padding:6px 12px; margin:0;" class="btn-secondary" onclick="toggleSettings()">⚙️ កំណត់</button>
+  </header>
+
+  <div id="settingsPanel" class="card" style="display:none;">
+    <h2>ការកំណត់ (API &amp; GitHub Voices)</h2>
+    <label>Gemini API Key (សម្រាប់បកប្រែ AI):</label>
+    <input type="password" id="apiKey" placeholder="បិទភ្ជាប់ Gemini API Key នៅទីនេះ..." />
+    <label>Raw URL របស់ voices.json:</label>
+    <input type="text" id="voicesUrl" value="https://raw.githubusercontent.com/you33946-sys/Ckk/main/voices.json" />
+    <button onclick="saveSettings()">រក្សាទុក</button>
+    <div id="settingsStatus" class="status"></div>
+  </div>
+
+  <!-- 1. Voice Gallery -->
+  <div class="card">
+    <h2>១. គំរូសំឡេងទាំង ៥ (ពី GitHub: you33946-sys/Ckk)</h2>
+    <div id="voiceGrid" class="voice-grid"></div>
+    <button class="btn-secondary" onclick="loadVoices()">🔄 ទាញបញ្ជីសំឡេងឡើងវិញ</button>
+  </div>
+
+  <!-- 2. Video Preview -->
+  <div class="card">
+    <h2>២. ដាក់វីដេអូ / សំឡេង</h2>
+    <input type="file" id="videoInput" accept="video/*,audio/*" />
+    <video id="videoPreview" controls style="display:none;"></video>
+  </div>
+
+  <!-- 3. Translate & Dialogue -->
+  <div class="card">
+    <h2>៣. បកប្រែអត្ថបទ / SRT ជាភាសាខ្មែរ</h2>
+    <label>បិទភ្ជាប់អត្ថបទដើម (ចិន/អង់គ្លេស) ឬ SRT៖</label>
+    <textarea id="sourceText" placeholder="ឧទាហរណ៍៖ 你好，今天天气真好！"></textarea>
+    <button onclick="translateWithAI()">✨ បកប្រែជាភាសាខ្មែរ (AI)</button>
+    <div id="translateStatus" class="status"></div>
+  </div>
+
+  <!-- 4. Lines & Voice Assignment -->
+  <div class="card">
+    <h2>៤. ចាត់ចែងតួអង្គ និងសាកល្បងសំឡេង</h2>
+    <div id="linesContainer"></div>
+    <div class="row">
+      <button class="btn-secondary" onclick="addLine()">+ បន្ថែមបន្ទាត់</button>
+      <button onclick="copyScript()">📋 ចម្លងអត្ថបទ</button>
+    </div>
+  </div>
+
+  <audio id="audioPlayer"></audio>
+
+  <script>
+    const BASE_RAW = "https://raw.githubusercontent.com/you33946-sys/Ckk/main/";
+    const DEFAULT_VOICES = [
+      { id: "Bora", name: "Bora (តួប្រុសឯក)", file: "Bora.wav" },
+      { id: "arun", name: "arun (អ្នកនិទាន / តួប្រុសរង)", file: "arun.wav" },
+      { id: "chanda", name: "chanda (តួស្រីរង)", file: "chanda.wav" },
+      { id: "maly", name: "maly (តួស្រីឯក)", file: "maly.wav" },
+      { id: "nIta", name: "nIta (តួរង)", file: "nIta.wav" }
+    ];
+
+    let voices = [...DEFAULT_VOICES];
+    let lines = [];
+
+    function toggleSettings() {
+      const p = document.getElementById("settingsPanel");
+      p.style.display = p.style.display === "none" ? "block" : "none";
+    }
+
+    function saveSettings() {
+      localStorage.setItem("sm_apiKey", document.getElementById("apiKey").value.trim());
+      localStorage.setItem("sm_voicesUrl", document.getElementById("voicesUrl").value.trim());
+      document.getElementById("settingsStatus").textContent = "បានរក្សាទុក!";
+      loadVoices();
+    }
+
+    async function loadVoices() {
+      const url = document.getElementById("voicesUrl").value.trim();
+      try {
+        let res = await fetch(url);
+        if (!res.ok) res = await fetch(BASE_RAW + "Voice.Json");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.voices) && data.voices.length) {
+            voices = data.voices.map(v => ({
+              id: v.id || v.name || v.file,
+              name: v.label || v.name || v.id,
+              file: v.file || v.url
+            }));
+          }
+        }
+      } catch (e) {
+        voices = [...DEFAULT_VOICES];
+      }
+      renderVoices();
+      renderLines();
+    }
+
+    function renderVoices() {
+      const grid = document.getElementById("voiceGrid");
+      grid.innerHTML = "";
+      voices.forEach(v => {
+        const audioUrl = v.file.startsWith("http") ? v.file : BASE_RAW + v.file;
+        const div = document.createElement("div");
+        div.className = "voice-item";
+        div.innerHTML = `<b>${v.name}</b><small>${v.file}</small>
+          <button onclick="playSample('${audioUrl}')">▶ ស្តាប់គំរូ</button>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function playSample(url) {
+      const player = document.getElementById("audioPlayer");
+      player.src = url;
+      player.play().catch(() => alert("មិនអាចចាក់សំឡេងបាន៖ " + url));
+    }
+
+    document.getElementById("videoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const vid = document.getElementById("videoPreview");
+      vid.src = URL.createObjectURL(file);
+      vid.style.display = "block";
+    });
+
+    async function translateWithAI() {
+      const text = document.getElementById("sourceText").value.trim();
+      const key = document.getElementById("apiKey").value.trim() || localStorage.getItem("sm_apiKey");
+      const status = document.getElementById("translateStatus");
+      if (!text) return alert("សូមបញ្ចូលអត្ថបទដើមជាមុនសិន!");
+      if (!key) {
+        status.textContent = "សូមចុច ⚙️ កំណត់ ហើយដាក់ Gemini API Key សិន!";
+        return;
+      }
+      status.textContent = "កំពុងបកប្រែ...";
+      try {
+        const prompt = `Translate the following text into natural spoken Khmer for movie dubbing. Split into short dialogue lines, one per line:\n\n${text}`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const out = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const newLines = out.split("\n").map(l => l.trim()).filter(Boolean);
+        lines = newLines.map(t => ({ voice: voices[0]?.id || "Bora", text: t }));
+        renderLines();
+        status.textContent = "បកប្រែរួចរាល់!";
+      } catch (err) {
+        status.textContent = "បរាជ័យក្នុងការបកប្រែ៖ " + err.message;
+      }
+    }
+
+    function addLine() {
+      lines.push({ voice: voices[0]?.id || "Bora", text: "" });
+      renderLines();
+    }
+
+    function renderLines() {
+      const box = document.getElementById("linesContainer");
+      box.innerHTML = "";
+      lines.forEach((l, i) => {
+        const div = document.createElement("div");
+        div.className = "line-card";
+        const opts = voices.map(v => `<option value="${v.id}" ${v.id === l.voice ? "selected" : ""}>${v.name}</option>`).join("");
+        div.innerHTML = `
+          <div class="row">
+            <select onchange="lines[${i}].voice = this.value">${opts}</select>
+            <button style="max-width:90px; margin:0;" class="btn-secondary" onclick="lines.splice(${i},1); renderLines();">លុប</button>
+          </div>
+          <textarea style="margin-top:6px; min-height:60px;" oninput="lines[${i}].text = this.value">${l.text}</textarea>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function copyScript() {
+      const out = lines.map(l => `[${l.voice}] ${l.text}`).join("\n");
+      navigator.clipboard.writeText(out).then(() => alert("បានចម្លងអត្ថបទរួចរាល់!"));
+    }
+
+    // Init
+    document.getElementById("apiKey").value = localStorage.getItem("sm_apiKey") || "";
+    const savedUrl = localStorage.getItem("sm_voicesUrl");
+    if (savedUrl) document.getElementById("voicesUrl").value = savedUrl;
+    loadVoices();
+  </script>
+</body>
+</html>
